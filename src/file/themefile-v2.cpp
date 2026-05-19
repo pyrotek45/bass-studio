@@ -156,11 +156,20 @@ static void storeThemeData(const guitheme_t& m, theme_data& out) {
     }
 }
 
+/** Legacy theme.json used CONST_FONT_SCALE with implicit /10 scaling; engine now uses /100. */
+static void normalizeLegacyThemeProperties(theme_data& data) {
+    auto it = data.mapProperties.find("CONST_FONT_SCALE");
+    if (it != data.mapProperties.end() && it->second < 30) {
+        it->second *= 10;
+    }
+}
+
 /**
  * Convert JSON-serialized theme_data to internal guitheme_t structure.
  * Maps symbolic names back to numeric IDs, with graceful degradation for unknown constants.
  */
-static void loadThemeData(const theme_data& data, guitheme_t& out) {
+static void loadThemeData(theme_data data, guitheme_t& out) {
+    normalizeLegacyThemeProperties(data);
     // Colors: map color name to numeric ID and update NVG color cache
     for (const auto& mapColor : data.mapColors) {
         auto c = GuiColor::getConstantByName(mapColor.first);
@@ -219,6 +228,98 @@ static void loadThemeData(const theme_data& data, guitheme_t& out) {
 }
 
 // ============================================================================
+// Legacy theme.json (bundled defaults: value0 wrapper + key/value arrays)
+// ============================================================================
+
+static void legacy_kv_array_to_u32_map(const json& arr, std::unordered_map<String, uint32_t>& out) {
+    if (!arr.is_array()) {
+        return;
+    }
+    for (const auto& item : arr) {
+        if (item.contains("key") && item.contains("value")) {
+            out[item.at("key").get<String>()] = item.at("value").get<uint32_t>();
+        }
+    }
+}
+
+static void legacy_kv_array_to_i32_map(const json& arr, std::unordered_map<String, int32_t>& out) {
+    if (!arr.is_array()) {
+        return;
+    }
+    for (const auto& item : arr) {
+        if (item.contains("key") && item.contains("value")) {
+            out[item.at("key").get<String>()] = item.at("value").get<int32_t>();
+        }
+    }
+}
+
+static void legacy_kv_array_to_string_map(const json& arr, std::unordered_map<String, String>& out) {
+    if (!arr.is_array()) {
+        return;
+    }
+    for (const auto& item : arr) {
+        if (item.contains("key") && item.contains("value")) {
+            out[item.at("key").get<String>()] = item.at("value").get<String>();
+        }
+    }
+}
+
+/** @return true if @p j is a legacy theme document and @p result was filled. */
+static bool load_legacy_theme_json(const json& j, themefile& result) {
+    const json* root = &j;
+    json unwrapped;
+    if (j.contains("value0")) {
+        unwrapped = j.at("value0");
+        root      = &unwrapped;
+    }
+    if (!root->contains("data")) {
+        return false;
+    }
+    const json& data = root->at("data");
+    if (!data.contains("colors") || !data.at("colors").is_array()) {
+        return false;
+    }
+
+    result.theme = guitheme_t();
+    if (root->contains("name")) {
+        result.theme.name = root->at("name").get<String>();
+    }
+
+    theme_data td;
+    legacy_kv_array_to_u32_map(data.at("colors"), td.mapColors);
+    if (data.contains("properties")) {
+        if (data.at("properties").is_array()) {
+            legacy_kv_array_to_i32_map(data.at("properties"), td.mapProperties);
+        } else {
+            td.mapProperties = data.at("properties").get<std::unordered_map<String, int32_t>>();
+        }
+    }
+    if (data.contains("fonts")) {
+        if (data.at("fonts").is_array()) {
+            legacy_kv_array_to_string_map(data.at("fonts"), td.mapFonts);
+        } else {
+            td.mapFonts = data.at("fonts").get<std::unordered_map<String, String>>();
+        }
+    }
+    if (data.contains("images") && data.at("images").is_array()) {
+        for (const auto& item : data.at("images")) {
+            if (!item.contains("key")) {
+                continue;
+            }
+            const String key = item.at("key").get<String>();
+            if (item.contains("value") && item.at("value").is_object()) {
+                td.mapBackgrounds[key] = item.at("value").get<container_background_image>();
+            }
+        }
+    } else if (data.contains("images") && data.at("images").is_object()) {
+        td.mapBackgrounds = data.at("images").get<std::unordered_map<String, container_background_image>>();
+    }
+
+    loadThemeData(td, result.theme);
+    return result.theme.name.length() > 0;
+}
+
+// ============================================================================
 // Helper Functions (using DAW::JsonFileIO utilities)
 // ============================================================================
 
@@ -251,21 +352,25 @@ ThemeFile::themefile loadTheme(const String& path) {
         themefile result;
         result.theme = guitheme_t();
         
-        const auto& j = optJson.value();
-        
-        // Extract theme name
-        if (j.contains("name")) {
+        const json& j = optJson.value();
+
+        // Native v2 format: { "name", "data": { "colors": { ... }, ... } }
+        if (j.contains("name") && j.contains("data") && j.at("data").is_object()
+            && j.at("data").contains("colors") && j.at("data").at("colors").is_object()) {
             result.theme.name = j.at("name").get<String>();
-        }
-        
-        // Extract theme data and convert to internal format
-        if (j.contains("data")) {
-            theme_data data = j.at("data").get<theme_data>();
+            theme_data data  = j.at("data").get<theme_data>();
             loadThemeData(data, result.theme);
+            result.theme.version = 2;
+            return result;
         }
-        
-        result.theme.version = 2;
-        return result;
+
+        // Bundled / exported legacy format (value0 + key/value arrays)
+        if (load_legacy_theme_json(j, result)) {
+            result.theme.version = 2;
+            return result;
+        }
+
+        throw FileIOException("Unrecognized theme.json format in " + pathFile);
         
     } catch (const std::exception& e) {
         throw FileIOException(String("Failed to load theme file ") + pathFile + ": " + e.what());

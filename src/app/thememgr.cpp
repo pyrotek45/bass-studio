@@ -12,10 +12,53 @@
 #include "basectrl.hpp"
 #include "platform.hpp"
 
+namespace {
+
+constexpr const char* kBundledThemeNames[] = {
+    "Modern",
+    "Bassic",
+    "nidefawl",
+    "Gruvbox",
+    "DarkPlus",
+    "Atom",
+    nullptr,
+};
+
+/** Copy shipped themes into userdata when missing (first run / dev without data.zip). */
+void installBundledThemesIfMissing() {
+    const String userThemesRoot = App::Platform::toUserdataPath("data/themes/");
+    CreateDirectoryIfNotExists(App::Platform::toUserdataPath("data/"));
+    CreateDirectoryIfNotExists(userThemesRoot);
+
+    for (size_t i = 0; kBundledThemeNames[i] != nullptr; ++i) {
+        const String themeName = kBundledThemeNames[i];
+        const String dstDir    = userThemesRoot + themeName;
+        const String dstFile   = dstDir + "/theme.json";
+        if (FileExists(dstFile)) {
+            continue;
+        }
+
+        String srcFile = App::Platform::toDefaultSettingFilesPath("data/themes/" + themeName + "/theme.json");
+        if (!FileExists(srcFile)) {
+            srcFile = App::Platform::toDefaultSettingFilesPath("themes/" + themeName + "/theme.json");
+        }
+        if (!FileExists(srcFile)) {
+            continue;
+        }
+
+        CreateDirectoryIfNotExists(dstDir);
+        std::vector<uint8_t> bytes;
+        ReadFileVector(srcFile, bytes);
+        WriteFileVector(dstFile, bytes);
+        log_lf(Log::L_INFO, "Installed bundled theme '%s'\n", StringAsCStr(themeName));
+    }
+}
+
+} // namespace
 
 void guitheme_mgr::addTheme(const guitheme_t& theme) {
     dbgassert(!theme.isDefault);
-    String pathTheme = App::Platform::toUserdataPath("themes/" + theme.name);
+    String pathTheme = App::Platform::toUserdataPath("data/themes/" + theme.name);
     if (FileExists(pathTheme)) {
         return;
     }
@@ -28,7 +71,7 @@ void guitheme_mgr::addTheme(const guitheme_t& theme) {
 
 void guitheme_mgr::cloneCurrentTheme(const String& themeName) {
     using namespace DAW::ThemeFile;
-    String pathTheme = App::Platform::toUserdataPath("themes/" + themeName);
+    String pathTheme = App::Platform::toUserdataPath("data/themes/" + themeName);
     if (FileExists(pathTheme)) {
         return;
     }
@@ -45,7 +88,7 @@ void guitheme_mgr::removeCurrentTheme() {
     if (current.isDefault)
         return;
     String themeName = current.name;
-    String pathTheme = App::Platform::toUserdataPath("themes/" + themeName);
+    String pathTheme = App::Platform::toUserdataPath("data/themes/" + themeName);
     if (!FileExists(pathTheme)) {
         return;
     }
@@ -77,7 +120,7 @@ void guitheme_mgr::removeCurrentTheme() {
 void guitheme_mgr::saveCurrentTheme() {
     if (current.isDefault)
         return;
-    String pathTheme = App::Platform::toUserdataPath("themes/" + current.name);
+    String pathTheme = App::Platform::toUserdataPath("data/themes/" + current.name);
     if (!FileExists(pathTheme)) {
         return;
     }
@@ -98,9 +141,11 @@ void guitheme_mgr::loadThemes() {
     }
     this->themes.clear();
     themes.push_back(defaultTheme);
+    installBundledThemesIfMissing();
     std::vector<FileFound> files;
     try {
-        findFilesWithExt(App::Platform::toUserdataPath("themes/"), "json", true, files);
+        CreateDirectoryIfNotExists(App::Platform::toUserdataPath("data/themes/"));
+        findFilesWithExt(App::Platform::toUserdataPath("data/themes/"), "json", true, files);
     } catch (std::exception& e) {
         log_lf(Log::L_DEBUG, "Using internal theme: %s\n", e.what());
     }
@@ -180,7 +225,7 @@ String guitheme_mgr::getUniqueThemeName(const String& baseName) {
         }
         idx++;
         bExists = getThemeByName(themeName).has_value();
-        bExists |= FileExists(App::Platform::toUserdataPath("themes/" + themeName));
+        bExists |= FileExists(App::Platform::toUserdataPath("data/themes/" + themeName));
     } while (bExists);
     return themeName;
 }

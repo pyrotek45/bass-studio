@@ -1,0 +1,538 @@
+{
+    "value0": {
+        "name": "Modern",
+        "data": {
+            "colors": [
+                {
+                    "key": "COL_LABEL_INACTIVE",
+                    "value": 4287137928
+                },
+                {
+                    "key": "COL_LABEL_CONTAINER",
+                    "value": 4289769648
+                },
+                {
+                    "key": "COL_LABEL_AUTOMATION_TRACK",
+                    "value": 4286545791
+                },
+                {
+                    "key": "COL_KNOB_BG",
+                    "value": 4280229663
+                },
+                {
+                    "key": "COL_KNOB",
+                    "value": 4283058762
+                },
+                {
+                    "key": "COL_LABEL_ACTIVE",
+                    "value": 4294967295
+                },
+                {
+                    "key": "COL_INVALID_INPUT",
+                    "value": 4291320410
+                },
+                {
+                    "key": "COL_GUI_HANDLE_FOCUSED",
+                    "value": 4294932045
+                },
+                {
+                    "key": "COL_GUI_HANDLE",
+                    "value": 4291611852
+                },
+                {
+                    "key": "COL_GRID_DRK",
+                    "value": 2149720610
+                },
+                {
+                    "key": "COL_GRID_BRT",
+                    "value": 2151694400
+                },
+                {
+                    "key": "COL_FOLD_BUTTON",
+                    "value": 4294923520
+                },
+                {
+                    "key": "COL_CTXTMNU_OUTLINE",
+                    "value": 4279900698
+                },
+                {
+                    "key": "COL_CLIP_OUTLINE_HOVER",
+                    "value": 3237958912
+                },
+                {
+                    "key": "COL_CLIP_NOTE_OVERLAP",
+                    "value": 4278190335
+                },
+                {
+                    "key": "COL_CLIP_NOTE_MUTED",
+                    "value": 4279374354
+                },
+                {
+                    "key": "COL_CLIP_NOTE",
+                    "value": 4285242321
+                },
+                {
+                    "key": "COL_CLIPEDITOR_SHARP",
+                    "value": 956301312
+                },
+                {
+                    "key": "COL_BTN_SOLO_BG_PARENT",
+                    "value": 2163593984
+                },
+                {
+                    "key": "COL_BTN_SOLO_BG_ENABLED",
+                    "value": 4294300416
+                },
+                {
+                    "key": "COL_BASE_BG_PRESSED",
+                    "value": 4280558628
+                },
+                {
+                    "key": "COL_BASE_BG_HOVER",
+                    "value": 4282006074
+                },
+                {
+                    "key": "COL_BASE_BG_FRAME_HIGHLIGHT",
+                    "value": 4283453520
+                },
+                {
+                    "key": "COL_BASE_BG_FRAME_BRIGHT",
+                    "value": 4282400832
+                },
+                {
+                    "key": "COL_BASE_BG_FRAME_BASE",
+                    "value": 4280690214
+                },
+                {
+                    "key": "COL_BASE_BG_DISABLED",
+                    "value": 4280624421
+                },
+                {
+                    "key": "COL_BASE_BG",
+                    "value": 4281150765
+                },
+                {
+                    "key": "COL_AUTOMATED_INACTIVE",
+                    "value": 4287137928
+                },
+                {
+                    "key": "COL_NOTE_MUTE",
+                    "value": 4284900966
+                },
+                {
+                    "key": "COL_NOTE_PLAYING",
+                    "value": 3471599872
+                },
+                {
+                    "key": "COL_MODULATION_SATURATED",
+                    "value": 4294923520
+                },
+                {
+                    "key": "COL_CLEAR_COLOR",
+                    "value": 4279834905
+                },
+                {
+                    "key": "COL_AUTOMATED",
+                    "value": 4294923520
+                },
+                {
+                    "key": "COL_BG_SELECTEDTRACK_TITLE",
+                    "value": 4282400832
+                },
+                {
+                    "key": "COL_NOTE_ARP",
+                    "value": 4285811455
+                },
+                {
+                    "key": "COL_CLIP_FADES",
+                    "value": 4283475955
+                },
+                {
+                    "key": "COL_BASE_BG_STROKE",
+                    "value": 4279900698
+                },
+                {
+                    "key": "COL_NOTE_REALTIME",
+                    "value": 3370778368
+                },
+                {
+                    "key": "COL_KNOB_IND",
+                    "value": 4294923520
+                },
+                {
+                    "key": "COL_WAVEFORM_MUTED",
+                    "value": 4284900966
+                },
+                {
+                    "key": "COL_BTN_RECORD_ARM_BG",
+                    "value": 4293412165
+                },
+                {
+                    "key": "COL_BASE_BG_FRAME_OUTLINE",
+                    "value": 4279900698
+                },
+                {
+                    "key": "COL_NOTE_SELECTED",
+                    "value": 3774829824
+                },
+                {
+                    "key": "COL_BG_BRT",
+                    "value": 4283058762
+                },
+                {
+                    "key": "COL_OFF",
+                    "value": 4284900966
+                },
+                {
+                    "key": "COL_NOTE_OUTLINE",
+                    "value": 4278190080
+                },
+                {
+                    "key": "COL_BLACK",
+                    "value": 4278190080
+                },
+                {
+                    "key": "COL_PLUGIN_VIEW_FRAME",
+                    "value": 2147483647
+                },
+                {
+                    "key": "COL_KNOB_HIGHLIGHT_BACKGROUND",
+                    "value": 4281545523
+                },
+                {
+                    "key": "COL_LINE_BAR",
+                    "value": 2150839091
+                },
+                {
+                    "key": "COL_PIANOROLL_STROKE",
+                    "value": 1613968179
+                },
+                {
+                    "key": "COL_TEXTBOX_TEXT_MARKED",
+                    "value": 4294923520
+                },
+                {
+                    "key": "COL_AUTOMATION_LANE",
+                    "value": 4282739896
+                },
+                {
+                    "key": "COL_WAVEFORM",
+                    "value": 4293256677
+                },
+                {
+                    "key": "COL_NOTE",
+                    "value": 4285242321
+                },
+                {
+                    "key": "COL_PIANOROLL_WHITE",
+                    "value": 4281150765
+                },
+                {
+                    "key": "COL_LEVEL_IND_GREEN_DRK",
+                    "value": 4283265042
+                },
+                {
+                    "key": "COL_SELECTION_BACKGROUND",
+                    "value": 1627346176
+                },
+                {
+                    "key": "COL_PLAYHEAD",
+                    "value": 4294967295
+                },
+                {
+                    "key": "COL_BG_WIDGET",
+                    "value": 4281545523
+                },
+                {
+                    "key": "COL_LINE_SEPERATOR",
+                    "value": 4280953386
+                },
+                {
+                    "key": "COL_WHITE",
+                    "value": 4293256677
+                },
+                {
+                    "key": "COL_PIANOROLL_BLACK",
+                    "value": 4279900698
+                },
+                {
+                    "key": "COL_PLAYHEAD_OUTLINE",
+                    "value": 4294923520
+                },
+                {
+                    "key": "COL_TEXTBOX_TEXT_DISABLED",
+                    "value": 4284900966
+                },
+                {
+                    "key": "COL_TEXT",
+                    "value": 4293256677
+                },
+                {
+                    "key": "COL_ON",
+                    "value": 4294923520
+                },
+                {
+                    "key": "COL_BG_DRK_FOCUSED",
+                    "value": 4280427042
+                },
+                {
+                    "key": "COL_SHAPE_CURVE_HIGHLIGHT",
+                    "value": 4294932045
+                },
+                {
+                    "key": "COL_CTXTMNU_HILIGHT",
+                    "value": 4294923520
+                },
+                {
+                    "key": "COL_PLUG_TITLE_SELECTED",
+                    "value": 4294923520
+                },
+                {
+                    "key": "COL_SHAPE_CURVE",
+                    "value": 4294923520
+                },
+                {
+                    "key": "COL_PLUG_TITLE",
+                    "value": 4291611852
+                },
+                {
+                    "key": "COL_PLUG_TITLE_FOCUSED",
+                    "value": 4294967295
+                },
+                {
+                    "key": "COL_NODES_EDGE",
+                    "value": 4283191150
+                },
+                {
+                    "key": "COL_CLIP_OUTLINE",
+                    "value": 2150839091
+                },
+                {
+                    "key": "COL_LOOPHANDLES",
+                    "value": 4286085240
+                },
+                {
+                    "key": "COL_DRAGDROPMOVE_HIGHLIGHT",
+                    "value": 4278239232
+                },
+                {
+                    "key": "COL_BTN_LOAD_DEF_PLUGINS",
+                    "value": 4294967295
+                },
+                {
+                    "key": "COL_LINE_XTH",
+                    "value": 1613244456
+                },
+                {
+                    "key": "COL_LINE_QRT",
+                    "value": 1882206256
+                },
+                {
+                    "key": "COL_KNOB_MODULATED",
+                    "value": 4294923520
+                },
+                {
+                    "key": "COL_LEVEL_IND_YELLOW_DRKER",
+                    "value": 4294945287
+                },
+                {
+                    "key": "COL_NOTE_MOUSE",
+                    "value": 3928166370
+                },
+                {
+                    "key": "COL_LEVEL_IND_YELLOW_DRK",
+                    "value": 4294927203
+                },
+                {
+                    "key": "COL_NOTE_TEXT",
+                    "value": 4281545523
+                },
+                {
+                    "key": "COL_LEVEL_IND_YELLOW",
+                    "value": 4294901760
+                },
+                {
+                    "key": "COL_LEVEL_IND_GREEN_DRKER",
+                    "value": 4289983131
+                },
+                {
+                    "key": "COL_BTN_SOLO_BG_DISABLED",
+                    "value": 4282203453
+                },
+                {
+                    "key": "COL_BASE_BG_FOCUSED",
+                    "value": 4281874488
+                },
+                {
+                    "key": "COL_BTN_SHOW_HIDE",
+                    "value": 4288230399
+                },
+                {
+                    "key": "COL_BTN_BG_SHOW_ACTIVE",
+                    "value": 4294923520
+                },
+                {
+                    "key": "COL_LEVEL_IND_GREEN",
+                    "value": 4288151325
+                },
+                {
+                    "key": "COL_BG_SELECTEDTRACK",
+                    "value": 1615349832
+                },
+                {
+                    "key": "COL_BTN_BG_DEFAULT_INACTIVE",
+                    "value": 4281150765
+                },
+                {
+                    "key": "COL_KNOB_HIGHLIGHT",
+                    "value": 4294932045
+                },
+                {
+                    "key": "COL_GUI_STROKE",
+                    "value": 4283782485
+                },
+                {
+                    "key": "COL_TEXTBOX_TEXT",
+                    "value": 4293256677
+                },
+                {
+                    "key": "COL_BTN_BG_BYPASS_ACTIVE",
+                    "value": 4284900966
+                },
+                {
+                    "key": "COL_BG_DRK",
+                    "value": 4279834905
+                },
+                {
+                    "key": "COL_BG_DRKER2",
+                    "value": 4279176975
+                },
+                {
+                    "key": "COL_BG_DRKER",
+                    "value": 4279505940
+                }
+            ],
+            "properties": [
+                {
+                    "key": "CONST_SMALL_LABEL_HEIGHT",
+                    "value": 20
+                },
+                {
+                    "key": "CONST_BORDER_WIDTH",
+                    "value": 1
+                },
+                {
+                    "key": "CONST_FIXED_TITLE_HEIGHT",
+                    "value": 22
+                },
+                {
+                    "key": "CONST_GUI_INSET_WIDGET_BG",
+                    "value": 0
+                },
+                {
+                    "key": "CONST_PLUGIN_TITLE_HEIGHT",
+                    "value": 16
+                },
+                {
+                    "key": "CONST_PADDING_EDITOR_CONTROLS",
+                    "value": 2
+                },
+                {
+                    "key": "CONST_PADDING_TRACK_CONTROLS",
+                    "value": 1
+                },
+                {
+                    "key": "CONST_ROW_HEIGHT",
+                    "value": 22
+                },
+                {
+                    "key": "CONST_FONT_SIZE_CTR_LABEL",
+                    "value": 14
+                },
+                {
+                    "key": "CONST_CLIPEDITOR_HANDLES_STROKE_WIDTH",
+                    "value": 10
+                },
+                {
+                    "key": "CONST_FONT_SIZE_CONTEXT_MENU",
+                    "value": 200
+                },
+                {
+                    "key": "CONST_PIANOROLL_STROKE_WIDTH",
+                    "value": 10
+                },
+                {
+                    "key": "CONST_NOTE_RENDER_MODE",
+                    "value": 1
+                },
+                {
+                    "key": "CONST_MIXER_WIDTH",
+                    "value": 250
+                },
+                {
+                    "key": "CONST_METER_WIDTH",
+                    "value": 26
+                },
+                {
+                    "key": "CONST_MIXER_SIZE_STEP",
+                    "value": 22
+                },
+                {
+                    "key": "CONST_TRACK_CONTROLS_WIDTH",
+                    "value": 550
+                },
+                {
+                    "key": "CONST_TRACK_IO_WIDTH",
+                    "value": 150
+                },
+                {
+                    "key": "CONST_NODES_SCALE",
+                    "value": 40
+                },
+                {
+                    "key": "CONST_TRACK_HEIGHT_STEP",
+                    "value": 22
+                },
+                {
+                    "key": "CONST_GUI_FRAME_STROKE_WIDTH",
+                    "value": 22
+                },
+                {
+                    "key": "CONST_FONT_SCALE",
+                    "value": 66
+                },
+                {
+                    "key": "CONST_FONT_SIZE_TABLE",
+                    "value": 200
+                }
+            ],
+            "fonts": [
+                {
+                    "key": "FONT_DEFAULT",
+                    "value": "Roboto-Regular.ttf"
+                },
+                {
+                    "key": "FONT_LABEL",
+                    "value": "Roboto-Regular.ttf"
+                },
+                {
+                    "key": "FONT_TEXTFIELD",
+                    "value": "Roboto-Regular.ttf"
+                },
+                {
+                    "key": "FONT_CONTEXT_MENU",
+                    "value": "Roboto-Regular.ttf"
+                },
+                {
+                    "key": "FONT_DECIMAL",
+                    "value": "Roboto-Regular.ttf"
+                },
+                {
+                    "key": "FONT_TEST",
+                    "value": "jbmononf.ttf"
+                }
+            ],
+            "images": []
+        }
+    }
+}
