@@ -617,6 +617,21 @@ if (PROJECT_BUILD_DAW AND PROJECT_BUILD_SCANNER)
       COMMAND tar "--exclude=*.debug" "-vczf" "${PROJECT_INSTALLER_OUTPUT}" "--transform" "s%^.%${PROJECT_INSTALLER_NAME_UNIX}%" .
     )
     add_custom_target(dist-installer DEPENDS ${PROJECT_INSTALLER_OUTPUT})
+
+    set(PACKAGING_APPIMAGE_SCRIPT "${PROJECT_SOURCE_DIR}/packaging/linux/build-appimage.sh")
+    if (EXISTS "${PACKAGING_APPIMAGE_SCRIPT}")
+      add_custom_target(dist-appimage
+        VERBATIM
+        DEPENDS dist-installer
+        COMMAND ${CMAKE_COMMAND} -E env
+          BUILD_DIR=${CMAKE_BINARY_DIR}
+          PROJECT_ROOT=${PROJECT_SOURCE_DIR}
+          OUTPUT_DIR=${CMAKE_BINARY_DIR}/appimage
+          bash "${PACKAGING_APPIMAGE_SCRIPT}"
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Building AppImage from dist/"
+      )
+    endif()
   elseif(WIN32 AND ((CLANG AND MINGW) OR MSVC))
     find_program(NSIS_MAKE NAMES makensis PATH_SUFFIXES NSIS)
     if (NOT NSIS_MAKE)

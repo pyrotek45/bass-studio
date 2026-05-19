@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Bass Studio
+Comment=Digital audio workstation
+Exec=bass
+Icon=bass-studio
+Categories=AudioVideo;Audio;Midi;
+Terminal=false
+StartupWMClass=bass
