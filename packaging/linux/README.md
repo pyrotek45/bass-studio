@@ -1,6 +1,8 @@
 # Linux AppImage packaging
 
-Produces a portable **x86_64** AppImage with binaries, `res/`, `defaults/`, bundled libraries (via [linuxdeploy](https://github.com/linuxdeploy/linuxdeploy)), and optional Suil LV2 UI modules.
+Produces a portable **x86_64** or **aarch64** AppImage with binaries, `res/`, `defaults/`, bundled libraries (via [linuxdeploy](https://github.com/linuxdeploy/linuxdeploy)), and optional Suil LV2 UI modules.
+
+Architecture is detected from the host (`uname -m`) or set with `ARCH` / `--arch` (see `packaging/linux/arch.sh`).
 
 ## Debian / Ubuntu
 
@@ -22,13 +24,19 @@ cmake -S . -B build -G Ninja \
   -DPROJECT_BUILD_PLUGINS=OFF
 
 cmake --build build --target dist-appimage
-# Output: build/appimage/BassStudio-<version>-x86_64.AppImage
+# Output: build/appimage/BassStudio-<version>-<arch>.AppImage
+```
+
+ARM64:
+
+```bash
+./packaging/linux/build-appimage.sh --arch aarch64
 ```
 
 Run on machines without FUSE (or in CI):
 
 ```bash
-APPIMAGE_EXTRACT_AND_RUN=1 ./build/appimage/BassStudio-*-x86_64.AppImage
+APPIMAGE_EXTRACT_AND_RUN=1 ./build/appimage/BassStudio-*-*.AppImage
 ```
 
 ## NixOS / nix-shell

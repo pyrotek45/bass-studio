@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a self-contained Bass Studio AppImage (x86_64).
+# Build a self-contained Bass Studio AppImage (x86_64 or aarch64).
 #
 # Requires a Clang Linux build and CMake target dist-bundle-linux (or --build).
 # Uses linuxdeploy (+ gtk + appimage plugins) when available; downloads them if missing.
@@ -23,8 +23,8 @@ DESKTOP_FILE="$SCRIPT_DIR/bass-studio.desktop"
 ICON_FILE="${ICON_FILE:-$PROJECT_ROOT/res/icons/daw_icon.png}"
 BINARY_NAME="${BINARY_NAME:-bass}"
 SCANNER_NAME="${SCANNER_NAME:-daw-pluginscanner}"
-ARCH="${ARCH:-x86_64}"
 DO_BUILD=0
+USER_ARCH=""
 
 LINUXDEPLOY_VERSION="${LINUXDEPLOY_VERSION:-continuous}"
 LINUXDEPLOY_BASE="https://github.com/linuxdeploy"
@@ -46,10 +46,23 @@ need_cmd() {
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --build) DO_BUILD=1; shift ;;
+        --arch)
+            USER_ARCH="$2"
+            shift 2
+            ;;
         -h|--help) usage 0 ;;
         *) echo "Unknown option: $1" >&2; usage 1 ;;
     esac
 done
+
+# shellcheck source=arch.sh
+source "$SCRIPT_DIR/arch.sh"
+if [[ -n "$USER_ARCH" ]]; then
+    LINUX_ARCH="$USER_ARCH"
+    export LINUX_ARCH
+fi
+linux_arch_init
+log "AppImage architecture: ${LINUX_ARCH}"
 
 need_cmd cmake
 need_cmd curl
@@ -147,6 +160,32 @@ ensure_dist() {
         echo "error: $DIST_DIR/defaults/data.zip missing" >&2
         exit 1
     fi
+    if command -v patchelf >/dev/null 2>&1; then
+        local dist_arch
+        dist_arch="$(appimage_arch_from_binary "$DIST_DIR/$BINARY_NAME")" || true
+        if [[ -n "${dist_arch:-}" && "$dist_arch" != "$LINUX_ARCH" ]]; then
+            echo "error: dist binary is ${dist_arch} but AppImage target is ${LINUX_ARCH}" >&2
+            exit 1
+        fi
+    fi
+}
+
+appimage_arch_from_binary() {
+    local bin="$1"
+    local elf_arch=""
+    if elf_arch="$(patchelf --print-arch "$bin" 2>/dev/null)"; then
+        :
+    elif command -v readelf >/dev/null 2>&1; then
+        case "$(readelf -h "$bin" 2>/dev/null | awk '/Machine:/{print $2}')" in
+            Advanced\ Micro\ Devices\ X86-64 | X86-64) elf_arch=x86_64 ;;
+            AArch64) elf_arch=aarch64 ;;
+        esac
+    fi
+    case "$elf_arch" in
+        amd64 | x86-64 | x86_64) echo x86_64 ;;
+        aarch64 | AARCH64 | arm64) echo aarch64 ;;
+        *) echo "$elf_arch" ;;
+    esac
 }
 
 stage_appdir() {

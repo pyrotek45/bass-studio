@@ -166,7 +166,7 @@ EOF
       description = "DAW supporting VST2 and CLAP plugins";
       homepage = "https://github.com/nidefawl/bass-studio";
       license = licenses.free;
-      platforms = [ "x86_64-linux" ];
+      platforms = [ "x86_64-linux" "aarch64-linux" ];
       mainProgram = "bass";
     };
   };
