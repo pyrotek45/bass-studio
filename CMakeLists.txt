@@ -559,7 +559,7 @@ if (PROJECT_BUILD_DAW AND PROJECT_BUILD_SCANNER)
       set(PROJECT_INSTALLER_NAME_UNIX "${PROJECT_BINARY_NAME}-v${PRODUCT_VERSION}-linux-python-${Python_VERSION_MAJOR}.${Python_VERSION_MINOR}-x86_64")
     endif()
     set(LIST_RUNTIMES "")
-    set(DIST_LINUX_INSTALLER_DEPENDS dist-strip dist-create-defaults-zip)
+    set(DIST_LINUX_BUNDLE_DEPS dist-strip dist-create-defaults-zip)
 
     if (PROJECT_DIST_INCLUDE_RUNTIMES)
       execute_process(COMMAND ${CMAKE_CXX_COMPILER} ARGS -print-file-name=libc++.a OUTPUT_VARIABLE PATH_RUNTIMES)
@@ -586,34 +586,41 @@ if (PROJECT_BUILD_DAW AND PROJECT_BUILD_SCANNER)
             ${LIST_RUNTIMES}
             "${PATH_DIST}/lib/"
         )
-        set(DIST_LINUX_INSTALLER_DEPENDS ${DIST_LINUX_INSTALLER_DEPENDS} dist-include-c-cxx-runtimes-linux)
+        set(DIST_LINUX_BUNDLE_DEPS ${DIST_LINUX_BUNDLE_DEPS} dist-include-c-cxx-runtimes-linux)
       endif()
       
     endif()
 
-    set(PROJECT_INSTALLER_OUTPUT "${PROJECT_INSTALLER_OUTPUT_PATH}/${PROJECT_INSTALLER_NAME_UNIX}.tar.gz")
-
     set(PATH_SOXR_SO_LIBRARY "${PROJECT_DEPS_INSTALL_PATH}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${SOXR_DYNLIB_NAME}.so.0")
     if(NOT EXISTS "${PATH_SOXR_SO_LIBRARY}")
-      message(FATAL "soxr .so library not found at: ${PATH_SOXR_SO_LIBRARY}")
+      message(FATAL_ERROR "soxr .so library not found at: ${PATH_SOXR_SO_LIBRARY}")
     endif()
-  
-    add_custom_command(
-      OUTPUT ${PROJECT_INSTALLER_OUTPUT} CMakeStinks.txt
+
+    add_custom_target(dist-bundle-linux
       VERBATIM
-      DEPENDS ${DIST_LINUX_INSTALLER_DEPENDS}
+      DEPENDS ${DIST_LINUX_BUNDLE_DEPS}
       WORKING_DIRECTORY ${PATH_DIST}
-      COMMAND ${CMAKE_COMMAND} 
+      COMMAND ${CMAKE_COMMAND} -E copy_directory "${PROJECT_SOURCE_DIR}/res" "${PATH_RES}"
+      COMMAND ${CMAKE_COMMAND}
         -E copy_directory
         "${PROJECT_SOURCE_DIR}/dist/docs"
         "${PATH_DIST}/docs"
       COMMAND ${CMAKE_COMMAND} -E make_directory "${PATH_DIST}/lib"
-      COMMAND ${CMAKE_COMMAND} 
+      COMMAND ${CMAKE_COMMAND}
         -E copy
         ${PATH_SOXR_SO_LIBRARY}
         "${PATH_DIST}/lib/"
       COMMAND chrpath -r \$ORIGIN/lib "${PATH_DIST}/${PROJECT_BINARY_NAME}${CMAKE_EXECUTABLE_SUFFIX}"
       COMMAND chrpath -r \$ORIGIN/lib "${PATH_DIST}/daw-pluginscanner${CMAKE_EXECUTABLE_SUFFIX}"
+    )
+
+    set(PROJECT_INSTALLER_OUTPUT "${PROJECT_INSTALLER_OUTPUT_PATH}/${PROJECT_INSTALLER_NAME_UNIX}.tar.gz")
+
+    add_custom_command(
+      OUTPUT ${PROJECT_INSTALLER_OUTPUT} CMakeStinks.txt
+      VERBATIM
+      DEPENDS dist-bundle-linux
+      WORKING_DIRECTORY ${PATH_DIST}
       COMMAND tar "--exclude=*.debug" "-vczf" "${PROJECT_INSTALLER_OUTPUT}" "--transform" "s%^.%${PROJECT_INSTALLER_NAME_UNIX}%" .
     )
     add_custom_target(dist-installer DEPENDS ${PROJECT_INSTALLER_OUTPUT})
@@ -622,7 +629,7 @@ if (PROJECT_BUILD_DAW AND PROJECT_BUILD_SCANNER)
     if (EXISTS "${PACKAGING_APPIMAGE_SCRIPT}")
       add_custom_target(dist-appimage
         VERBATIM
-        DEPENDS dist-installer
+        DEPENDS dist-bundle-linux
         COMMAND ${CMAKE_COMMAND} -E env
           BUILD_DIR=${CMAKE_BINARY_DIR}
           PROJECT_ROOT=${PROJECT_SOURCE_DIR}

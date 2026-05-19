@@ -1,42 +1,73 @@
 # Linux AppImage packaging
 
-Bass Studio’s Linux release layout is produced by CMake target `dist-installer` (`build/dist/`). The script here wraps that tree into a single portable AppImage.
+Produces a portable **x86_64** AppImage with binaries, `res/`, `defaults/`, bundled libraries (via [linuxdeploy](https://github.com/linuxdeploy/linuxdeploy)), and optional Suil LV2 UI modules.
 
-## Quick start
-
-```bash
-# From repo root, in nix-shell or your dev environment:
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo ...
-cmake --build build --target dist-installer
-
-# Package (needs appimagetool or linuxdeploy)
-chmod +x packaging/linux/build-appimage.sh
-./packaging/linux/build-appimage.sh
-# or build dist and AppImage in one step:
-./packaging/linux/build-appimage.sh --build
-```
-
-Output: `build/appimage/BassStudio-<version>-x86_64.AppImage`
-
-## Tools
-
-| Tool | Nix package | Notes |
-|------|-------------|--------|
-| [appimagetool](https://github.com/AppImage/AppImageKit) | `appimagekit` | Simpler; uses the AppDir layout the script builds |
-| [linuxdeploy](https://github.com/linuxdeploy/linuxdeploy) + plugin | `linuxdeploy`, `linuxdeploy-plugin-appimage` | May bundle extra host libraries |
-
-Set `LINUXDEPLOY` / `LINUXDEPLOY_PLUGIN_APPIMAGE` if the binaries are not on `PATH`.
-
-## CMake target
-
-When building on Linux with Clang:
+## Debian / Ubuntu
 
 ```bash
+sudo ./packaging/linux/install-build-deps-debian.sh
+
+# Sibling checkout of daw-deps (required)
+git clone --recurse-submodules https://github.com/nidefawl/daw-deps.git ../daw-deps
+
+export CC=clang CXX=clang++ LD=ld.lld
+python3 ../daw-deps/build.py ../build-deps ../build-deps/install -release
+
+cmake -S . -B build -G Ninja \
+  -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DPROJECT_DEPS_PATH:PATH="$PWD/../daw-deps" \
+  -DPROJECT_DEPS_INSTALL_PATH:PATH="$PWD/../build-deps/install" \
+  -DPROJECT_DIST_INCLUDE_RUNTIMES=ON \
+  -DPROJECT_BUILD_TESTS=OFF \
+  -DPROJECT_BUILD_PLUGINS=OFF
+
 cmake --build build --target dist-appimage
+# Output: build/appimage/BassStudio-<version>-x86_64.AppImage
 ```
 
-This runs `dist-installer` first, then `packaging/linux/build-appimage.sh`.
+Run on machines without FUSE (or in CI):
 
-## Nix
+```bash
+APPIMAGE_EXTRACT_AND_RUN=1 ./build/appimage/BassStudio-*-x86_64.AppImage
+```
 
-`default.nix` at the repo root builds the tar.gz installer via `dist-installer`. To experiment with AppImage inside Nix, add `appimagekit` to `nativeBuildInputs` and run the script against `build/dist` after a normal build.
+## NixOS / nix-shell
+
+```bash
+nix-shell default.nix
+bass-setup-deps
+bass-configure -DPROJECT_DIST_INCLUDE_RUNTIMES=ON
+bass-build
+bass-appimage
+```
+
+`default.nix` includes `file`, `wget`, and `squashfs` tools; `build-appimage.sh` downloads linuxdeploy AppImages automatically.
+
+## CMake targets
+
+| Target | Purpose |
+|--------|---------|
+| `dist-bundle-linux` | Strip binaries, `res/`, `defaults/data.zip`, `libsoxr`, optional `libc++`, fix rpath |
+| `dist-installer` | Same + `.tar.gz` |
+| `dist-appimage` | `dist-bundle-linux` + `packaging/linux/build-appimage.sh` |
+
+## Layout inside the AppImage
+
+```
+AppDir/
+  AppRun              # sets LD_LIBRARY_PATH, runs usr/bin/bass from usr/
+  bass-studio.desktop
+  usr/bin/bass
+  usr/bin/daw-pluginscanner
+  usr/lib/            # soxr, libc++, linuxdeploy-bundled deps
+  usr/lib/suil-0/     # when Suil modules were found at build time
+  usr/res/
+  usr/defaults/
+```
+
+## Troubleshooting
+
+- **FUSE / appimagetool errors**: use `APPIMAGE_EXTRACT_AND_RUN=1` or install `fuse3` / `libfuse2`.
+- **Missing `file` command**: required by appimagetool; install `file` package.
+- **Empty UI / missing fonts**: ensure `dist-bundle-linux` ran (`build/dist/res` must exist).
+- **LV2 UI bridges**: set `SUIL_MODULE_DIR` when building the AppImage (Nix dev shell sets this automatically).

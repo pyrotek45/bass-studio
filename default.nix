@@ -40,9 +40,6 @@ let
     libffi
     ncurses
     python3Packages.setuptools
-    lilv
-    lv2
-    suil
   ];
 
   nativeDeps = with pkgs; [
@@ -56,7 +53,12 @@ let
     chrpath
     patchelf
     makeWrapper
-    appimagekit
+    file
+    wget
+    curl
+    zsync
+    squashfsTools
+    fuse3
   ];
 
   bassSrc = pkgs.lib.cleanSourceWith {
@@ -117,8 +119,7 @@ let
         -DPROJECT_BUILD_TESTS_UI=OFF \
         -DPROJECT_BUILD_BENCHMARKS=OFF \
         -DPROJECT_BUILD_PLUGINS=OFF \
-        -DPROJECT_DIST_INCLUDE_RUNTIMES=ON \
-        -DPROJECT_ENABLE_LV2=ON
+        -DPROJECT_DIST_INCLUDE_RUNTIMES=ON
 
       runHook postConfigure
     '';
@@ -179,9 +180,6 @@ EOF
       export CC="${llvm.clang}/bin/clang"
       export CXX="${llvm.clang}/bin/clang++"
       export LD="${llvm.lld}/bin/ld.lld"
-      export SUIL_MODULE_DIR="${pkgs.suil}/lib/suil-0"
-      export PKG_CONFIG_PATH="${pkgs.suil}/lib/pkgconfig:${pkgs.lilv}/lib/pkgconfig:${pkgs.lv2}/lib/pkgconfig:''${PKG_CONFIG_PATH:-}"
-
       export PROJECT_ROOT="$(pwd)"
       export DEPS_ROOT="''${DEPS_ROOT:-$(dirname "$PROJECT_ROOT")/daw-deps}"
       export BUILD_DEPS_DIR="''${BUILD_DEPS_DIR:-$(dirname "$PROJECT_ROOT")/build-deps}"
@@ -203,13 +201,11 @@ EOF
           echo "Run bass-setup-deps first."
           return 1
         fi
-        export PKG_CONFIG_PATH="${pkgs.suil}/lib/pkgconfig:${pkgs.lilv}/lib/pkgconfig:${pkgs.lv2}/lib/pkgconfig:''${PKG_CONFIG_PATH:-}"
-        export SUIL_MODULE_DIR="${pkgs.suil}/lib/suil-0"
         cmake -S "$PROJECT_ROOT" -B "$BUILD_DIR" -G Ninja \
           -DCMAKE_BUILD_TYPE=RelWithDebInfo \
           -DPROJECT_DEPS_PATH:PATH="$DEPS_ROOT" \
           -DPROJECT_DEPS_INSTALL_PATH:PATH="$INSTALL_DEPS" \
-          -DSUIL_MODULE_DIR="${pkgs.suil}/lib/suil-0" \
+          -DPROJECT_DIST_INCLUDE_RUNTIMES=ON \
           -DPROJECT_BUILD_CLI_HOST=OFF \
           -DPROJECT_BUILD_TESTS=OFF \
           -DPROJECT_BUILD_TESTS_UI=OFF \
@@ -223,6 +219,10 @@ EOF
 
       bass-build-all() {
         cmake --build "$BUILD_DIR" --target dist-installer
+      }
+
+      bass-bundle() {
+        cmake --build "$BUILD_DIR" --target dist-bundle-linux
       }
 
       bass-appimage() {
