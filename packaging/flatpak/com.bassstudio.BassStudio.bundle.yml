@@ -1,0 +1,50 @@
+# Package a pre-built dist/ tree (see build-flatpak.sh --bundle).
+app-id: com.bassstudio.BassStudio
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Platform
+command: bass
+rename-icon: com.bassstudio.BassStudio
+
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=home
+  - --filesystem=xdg-run/pipewire-0
+  - --env=ALSA_CONFIG_PATH=/app/etc/asound.conf
+  - --talk-name=org.freedesktop.Notifications
+
+modules:
+  - name: bass-studio
+    buildsystem: simple
+    build-commands:
+      - install -d /app/libexec/bass-studio
+      - cp -a bass daw-pluginscanner lib res defaults /app/libexec/bass-studio/
+      - |
+        if [ -d docs ]; then
+          cp -a docs /app/libexec/bass-studio/
+        fi
+      - install -Dm755 bass-launcher.sh /app/bin/bass
+      - install -Dm755 pluginscanner-launcher.sh /app/bin/daw-pluginscanner
+      - install -Dm644 com.bassstudio.BassStudio.desktop /app/share/applications/com.bassstudio.BassStudio.desktop
+      - install -Dm644 com.bassstudio.BassStudio.metainfo.xml /app/share/metainfo/com.bassstudio.BassStudio.metainfo.xml
+      - install -Dm644 com.bassstudio.BassStudio.png /app/share/icons/hicolor/256x256/apps/com.bassstudio.BassStudio.png
+      - install -Dm644 asound.conf /app/etc/asound.conf
+    sources:
+      - type: dir
+        path: .staging
+      - type: file
+        path: bass-launcher.sh
+      - type: file
+        path: pluginscanner-launcher.sh
+      - type: file
+        path: com.bassstudio.BassStudio.desktop
+      - type: file
+        path: com.bassstudio.BassStudio.metainfo.xml
+      - type: file
+        path: com.bassstudio.BassStudio.png
+      - type: file
+        path: asound.conf

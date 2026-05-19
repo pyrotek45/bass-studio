@@ -246,7 +246,16 @@ endif()
 
 target_compile_definitions(${LINK_TARGET} PUBLIC GLFW_INCLUDE_NONE=1 USE_WIN32_EXC_HOOKS BUILD_DAW_HOST=1)
 #target_compile_definitions(${LINK_TARGET} PUBLIC PA_ENABLE_DEBUG_OUTPUT=1)
-target_compile_definitions(${LINK_TARGET} PUBLIC GLM_FORCE_SSE42=1 GLM_ENABLE_EXPERIMENTAL=1 VST_FORCE_DEPRECATED=0 MUPARSER_STATIC=1 LIBARCHIVE_STATIC=1)
+set(BASS_LINK_COMPILE_DEFS
+  GLM_ENABLE_EXPERIMENTAL=1
+  VST_FORCE_DEPRECATED=0
+  MUPARSER_STATIC=1
+  LIBARCHIVE_STATIC=1
+)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$")
+  list(APPEND BASS_LINK_COMPILE_DEFS GLM_FORCE_SSE42=1)
+endif()
+target_compile_definitions(${LINK_TARGET} PUBLIC ${BASS_LINK_COMPILE_DEFS})
 if (PROJECT_BUILD_WITH_SANITIZER)
   target_compile_definitions(${LINK_TARGET} PUBLIC BUILD_USE_SANITIZER=1)
 endif()
@@ -554,9 +563,10 @@ if (PROJECT_BUILD_DAW AND PROJECT_BUILD_SCANNER)
     )
     add_custom_target(dist-installer DEPENDS dist-compress-macos-bundle)
   elseif (LINUX AND CLANG)
-    set(PROJECT_INSTALLER_NAME_UNIX "${PROJECT_BINARY_NAME}-v${PRODUCT_VERSION}-linux-x86_64")
+    include(LinuxArch)
+    set(PROJECT_INSTALLER_NAME_UNIX "${PROJECT_BINARY_NAME}-v${PRODUCT_VERSION}-linux-${PROJECT_LINUX_ARCH}")
     if (PROJECT_ENABLE_PYTHON AND DEFINED Python_VERSION)
-      set(PROJECT_INSTALLER_NAME_UNIX "${PROJECT_BINARY_NAME}-v${PRODUCT_VERSION}-linux-python-${Python_VERSION_MAJOR}.${Python_VERSION_MINOR}-x86_64")
+      set(PROJECT_INSTALLER_NAME_UNIX "${PROJECT_BINARY_NAME}-v${PRODUCT_VERSION}-linux-python-${Python_VERSION_MAJOR}.${Python_VERSION_MINOR}-${PROJECT_LINUX_ARCH}")
     endif()
     set(LIST_RUNTIMES "")
     set(DIST_LINUX_INSTALLER_DEPENDS dist-strip dist-create-defaults-zip)
@@ -595,28 +605,51 @@ if (PROJECT_BUILD_DAW AND PROJECT_BUILD_SCANNER)
 
     set(PATH_SOXR_SO_LIBRARY "${PROJECT_DEPS_INSTALL_PATH}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${SOXR_DYNLIB_NAME}.so.0")
     if(NOT EXISTS "${PATH_SOXR_SO_LIBRARY}")
-      message(FATAL "soxr .so library not found at: ${PATH_SOXR_SO_LIBRARY}")
+      message(FATAL_ERROR "soxr .so library not found at: ${PATH_SOXR_SO_LIBRARY}")
     endif()
-  
-    add_custom_command(
-      OUTPUT ${PROJECT_INSTALLER_OUTPUT} CMakeStinks.txt
+
+    set(DIST_LINUX_BUNDLE_DEPS ${DIST_LINUX_INSTALLER_DEPENDS})
+    add_custom_target(dist-bundle-linux
       VERBATIM
-      DEPENDS ${DIST_LINUX_INSTALLER_DEPENDS}
+      DEPENDS ${DIST_LINUX_BUNDLE_DEPS}
       WORKING_DIRECTORY ${PATH_DIST}
-      COMMAND ${CMAKE_COMMAND} 
+      COMMAND ${CMAKE_COMMAND} -E copy_directory "${PROJECT_SOURCE_DIR}/res" "${PATH_RES}"
+      COMMAND ${CMAKE_COMMAND}
         -E copy_directory
         "${PROJECT_SOURCE_DIR}/dist/docs"
         "${PATH_DIST}/docs"
       COMMAND ${CMAKE_COMMAND} -E make_directory "${PATH_DIST}/lib"
-      COMMAND ${CMAKE_COMMAND} 
+      COMMAND ${CMAKE_COMMAND}
         -E copy
         ${PATH_SOXR_SO_LIBRARY}
         "${PATH_DIST}/lib/"
       COMMAND chrpath -r \$ORIGIN/lib "${PATH_DIST}/${PROJECT_BINARY_NAME}${CMAKE_EXECUTABLE_SUFFIX}"
       COMMAND chrpath -r \$ORIGIN/lib "${PATH_DIST}/daw-pluginscanner${CMAKE_EXECUTABLE_SUFFIX}"
+    )
+
+    add_custom_command(
+      OUTPUT ${PROJECT_INSTALLER_OUTPUT} CMakeStinks.txt
+      VERBATIM
+      DEPENDS dist-bundle-linux
+      WORKING_DIRECTORY ${PATH_DIST}
       COMMAND tar "--exclude=*.debug" "-vczf" "${PROJECT_INSTALLER_OUTPUT}" "--transform" "s%^.%${PROJECT_INSTALLER_NAME_UNIX}%" .
     )
     add_custom_target(dist-installer DEPENDS ${PROJECT_INSTALLER_OUTPUT})
+
+    set(PACKAGING_FLATPAK_SCRIPT "${PROJECT_SOURCE_DIR}/packaging/flatpak/build-flatpak.sh")
+    if (EXISTS "${PACKAGING_FLATPAK_SCRIPT}")
+      add_custom_target(dist-flatpak
+        VERBATIM
+        DEPENDS dist-bundle-linux
+        COMMAND ${CMAKE_COMMAND} -E env
+          BUILD_DIR=${CMAKE_BINARY_DIR}
+          DIST_DIR=${PATH_DIST}
+          LINUX_ARCH=${PROJECT_LINUX_ARCH}
+          bash "${PACKAGING_FLATPAK_SCRIPT}" --bundle
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Building Flatpak from dist/"
+      )
+    endif()
   elseif(WIN32 AND ((CLANG AND MINGW) OR MSVC))
     find_program(NSIS_MAKE NAMES makensis PATH_SUFFIXES NSIS)
     if (NOT NSIS_MAKE)

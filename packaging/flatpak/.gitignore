@@ -1,0 +1,4 @@
+.staging/
+.flatpak-builder/
+build-flatpak/
+com.bassstudio.BassStudio.png

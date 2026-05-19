@@ -1,0 +1,104 @@
+# Build Bass Studio and daw-deps inside the Flatpak SDK (slow; reproducible).
+app-id: com.bassstudio.BassStudio
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.llvm20
+command: bass
+rename-icon: com.bassstudio.BassStudio
+
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=home
+  - --filesystem=xdg-run/pipewire-0
+  - --env=ALSA_CONFIG_PATH=/app/etc/asound.conf
+  - --talk-name=org.freedesktop.Notifications
+
+build-options:
+  append-path: /usr/lib/sdk/llvm20/bin
+  env:
+    CC: clang
+    CXX: clang++
+    LD: ld.lld
+
+modules:
+  - name: daw-deps
+    buildsystem: simple
+    build-options:
+      build-args:
+        - --share=network
+    build-commands:
+      - python3 build.py deps-build deps-install -release
+      - mkdir -p /app/daw-deps-src
+      - cp -a . /app/daw-deps-src/
+      - cp -a deps-install/. /app/
+    sources:
+      - type: git
+        url: https://github.com/nidefawl/daw-deps.git
+        commit: fd3895c1dbe63315e698490e528cb39ef58cd6fb
+        submodules: true
+
+  - name: bass-studio
+    buildsystem: simple
+    build-options:
+      build-args:
+        - --share=network
+    build-commands:
+      - |
+        if ! git rev-parse 2>/dev/null; then
+          git init -q
+          git config user.email "flatpak@localhost"
+          git config user.name "Flatpak"
+          git add -A
+          git commit -q -m "flatpak-build"
+        fi
+      - cmake -S . -B build -G Ninja
+        -DCMAKE_BUILD_TYPE=RelWithDebInfo
+        -DPROJECT_DEPS_PATH:PATH=/app/daw-deps-src
+        -DPROJECT_DEPS_INSTALL_PATH:PATH=/app
+        -DPROJECT_BUILD_CLI_HOST=OFF
+        -DPROJECT_BUILD_TESTS=OFF
+        -DPROJECT_BUILD_TESTS_UI=OFF
+        -DPROJECT_BUILD_BENCHMARKS=OFF
+        -DPROJECT_BUILD_PLUGINS=OFF
+        -DPROJECT_DIST_INCLUDE_RUNTIMES=ON
+      - cmake --build build --target dist-bundle-linux
+      - install -d /app/libexec/bass-studio
+      - cp -a build/dist/bass build/dist/daw-pluginscanner build/dist/lib build/dist/res build/dist/defaults /app/libexec/bass-studio/
+      - |
+        if [ -d build/dist/docs ]; then
+          cp -a build/dist/docs /app/libexec/bass-studio/
+        fi
+      - install -Dm755 bass-launcher.sh /app/bin/bass
+      - install -Dm755 pluginscanner-launcher.sh /app/bin/daw-pluginscanner
+      - install -Dm644 com.bassstudio.BassStudio.desktop /app/share/applications/com.bassstudio.BassStudio.desktop
+      - install -Dm644 com.bassstudio.BassStudio.metainfo.xml /app/share/metainfo/com.bassstudio.BassStudio.metainfo.xml
+      - install -Dm644 com.bassstudio.BassStudio.png /app/share/icons/hicolor/256x256/apps/com.bassstudio.BassStudio.png
+      - install -Dm644 asound.conf /app/etc/asound.conf
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - build
+          - .flatpak-builder
+          - packaging/flatpak/.staging
+          - packaging/flatpak/build-flatpak
+          - result
+          - squashfs-root
+      - type: file
+        path: bass-launcher.sh
+      - type: file
+        path: pluginscanner-launcher.sh
+      - type: file
+        path: com.bassstudio.BassStudio.desktop
+      - type: file
+        path: com.bassstudio.BassStudio.metainfo.xml
+      - type: file
+        path: com.bassstudio.BassStudio.png
+      - type: file
+        path: asound.conf

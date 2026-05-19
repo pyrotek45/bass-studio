@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.bassstudio.BassStudio</id>
+  <name>Bass Studio</name>
+  <summary>Digital audio workstation</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <description>
+    <p>Bass Studio is a DAW supporting VST2 and CLAP plugins.</p>
+  </description>
+  <launchable type="desktop-id">com.bassstudio.BassStudio.desktop</launchable>
+  <url type="homepage">https://github.com/nidefawl/bass-studio</url>
+  <developer_name>Michael Hept</developer_name>
+  <content_rating type="oars-1.1" />
+</component>
